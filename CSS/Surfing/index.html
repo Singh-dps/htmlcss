@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>WaveRiders — Surf Academy</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Cinzel:wght@400;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Floating ash particles -->
+    <div class="ash-layer" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+    </div>
+
+    <!-- Gothic corner ornaments -->
+    <div class="corner-ornament tl" aria-hidden="true">
+        <svg viewBox="0 0 90 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M8 8 L8 50 M8 8 L50 8" stroke="#8b1a1a" stroke-width="1.5"/>
+            <path d="M8 8 L30 30" stroke="#8b1a1a" stroke-width="0.8"/>
+            <path d="M8 28 C20 18 22 18 28 8" stroke="#8b1a1a" stroke-width="0.8" fill="none"/>
+            <path d="M28 8 C18 18 18 22 8 28" stroke="#8b1a1a" stroke-width="0.8" fill="none"/>
+            <circle cx="8" cy="8" r="3" fill="#8b1a1a"/>
+            <circle cx="30" cy="30" r="2" fill="#8b1a1a" opacity="0.5"/>
+            <path d="M8 8 L8 15 M8 8 L15 8" stroke="#c0392b" stroke-width="0.5" opacity="0.6"/>
+        </svg>
+    </div>
+    <div class="corner-ornament tr" aria-hidden="true"></div>
+    <div class="corner-ornament bl" aria-hidden="true"></div>
+    <div class="corner-ornament br" aria-hidden="true"></div>
+
+    <nav>
+        <h2 class="logo">WaveRiders</h2>
+        <ul>
+            <li>Home</li>
+            <li>Courses</li>
+            <li>About</li>
+            <li>Contact</li>
+        </ul>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-inner">
+            <div class="hero-rune" aria-hidden="true">✦</div>
+            <h1>Ride the Waves</h1>
+            <p>Learn surfing with certified instructors</p>
+            <button>† Join Now †</button>
+            <div class="hero-rune bottom" aria-hidden="true">✦</div>
+        </div>
+    </section>
+
+    <section class="about">
+        <div class="ornament-divider" aria-hidden="true"><span>⸻ ✠ ⸻</span></div>
+        <h2>About Us</h2>
+        <p>
+            WaveRiders Surf Academy helps beginners and professionals master the ocean.
+            Safety, fun, and skill — all in one wave.
+        </p>
+        <div class="ornament-divider" aria-hidden="true"><span>⸻ ✠ ⸻</span></div>
+    </section>
+
+    <section class="courses">
+        <h2>Our Courses</h2>
+
+        <div class="course-card">
+            <div class="card-img-wrap">
+                <img src="https://images.unsplash.com/photo-1502933691298-84fc14542831?w=800&q=80" alt="Beginner Surfing">
+                <div class="card-overlay"></div>
+            </div>
+            <div class="card-body">
+                <span class="card-icon" aria-hidden="true">☽</span>
+                <h3>Beginner Surfing</h3>
+                <p class="card-desc">Enter the depths. Learn the ancient rites of the sea.</p>
+            </div>
+        </div>
+
+        <div class="course-card">
+            <div class="card-img-wrap">
+                <img src="https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=800&q=80" alt="Intermediate Surfing">
+                <div class="card-overlay"></div>
+            </div>
+            <div class="card-body">
+                <span class="card-icon" aria-hidden="true">⚔</span>
+                <h3>Intermediate Training</h3>
+                <p class="card-desc">Forge your skills against the relentless tide.</p>
+            </div>
+        </div>
+
+        <div class="course-card">
+            <div class="card-img-wrap">
+                <img src="https://images.unsplash.com/photo-1502680390469-be75c86b636f?w=800&q=80" alt="Pro Surfing">
+                <div class="card-overlay"></div>
+            </div>
+            <div class="card-body">
+                <span class="card-icon" aria-hidden="true">✠</span>
+                <h3>Pro Wave Mastery</h3>
+                <p class="card-desc">Command the storm. Become one with the abyss.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="gallery">
+        <img src="https://images.unsplash.com/photo-1505142468610-359e7d316be0?w=1600&q=80" alt="Surfing">
+        <div class="gallery-caption">The sea does not forgive the unprepared.</div>
+    </section>
+
+    <footer>
+        <div class="footer-ornament" aria-hidden="true">— ✠ —</div>
+        <p>©️ 2026 WaveRiders Surf Academy</p>
+        <div class="footer-ornament small" aria-hidden="true">✦</div>
+    </footer>
+
+    <script>
+        // Mirror corner ornaments
+        const svg = document.querySelector('.corner-ornament.tl').innerHTML;
+        document.querySelectorAll('.corner-ornament.tr, .corner-ornament.bl, .corner-ornament.br')
+            .forEach(el => el.innerHTML = svg);
+
+        // Subtle scroll reveal
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(e => {
+                if (e.isIntersecting) {
+                    e.target.classList.add('revealed');
+                    observer.unobserve(e.target);
+                }
+            });
+        }, { threshold: 0.15 });
+
+        document.querySelectorAll('.course-card, .about, .gallery').forEach(el => {
+            el.classList.add('reveal');
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>

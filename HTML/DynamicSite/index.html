@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Site — Cyberpunk Hero</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        html,body{height:100%;margin:0}
+        body{
+            display:flex;align-items:center;justify-content:center;
+            background: linear-gradient(135deg, #0b1020, #001f3f, #4b0066, #ff0066);
+            background-size: 400% 400%;
+            animation: cyberGradient 12s ease infinite;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        @keyframes cyberGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* subtle moving scanlines */
+        body:before{
+            content:'';position:fixed;inset:0;pointer-events:none;
+            background-image: linear-gradient(rgba(255,255,255,0.02) 50%, rgba(0,0,0,0.02) 51%);
+            background-size:100% 6px;mix-blend-mode:overlay;opacity:0.6
+        }
+        canvas{max-width:95%;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,0.7), 0 0 30px rgba(255,0,150,0.06) inset}
+    </style>
+</head>
+<body>
+
+    <canvas id="heroCanvas" width="1100" height="520"></canvas>
+
+    <script>
+        const canvas = document.getElementById('heroCanvas');
+        const ctx = canvas.getContext('2d');
+        // base panel
+        ctx.fillStyle = '#071026';
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+
+        // neon grid
+        ctx.strokeStyle = 'rgba(0,230,255,0.06)';
+        ctx.lineWidth = 1;
+        for(let x=0;x<canvas.width;x+=24){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,canvas.height);ctx.stroke()}
+        for(let y=0;y<canvas.height;y+=24){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(canvas.width,y);ctx.stroke()}
+
+        // glow helper
+        function glow(color, blur){ctx.shadowColor=color;ctx.shadowBlur=blur}
+
+        // title (neon pink)
+        glow('rgba(255,45,149,0.9)',28);
+        ctx.fillStyle='#ff2d95';
+        ctx.font='700 64px Orbitron, Arial';
+        ctx.fillText('BUILD',48,150);
+        ctx.fillText('CYBER',48,230);
+        ctx.fillText('WORLD',48,310);
+        ctx.shadowBlur=0;
+
+        // subtitle (cyan glow)
+        glow('rgba(0,230,255,0.8)',20);
+        ctx.fillStyle='#00e6ff';
+        ctx.font='400 18px Orbitron, Arial';
+        ctx.fillText('A neon UI demo — fast, bold, futuristic',48,360);
+        ctx.shadowBlur=0;
+
+        // neon CTA button
+        glow('rgba(255,45,149,0.7)',20);
+        const bx=48, by=390, bw=220, bh=52;
+        const g=ctx.createLinearGradient(bx,by,bx+bw,by+bh);
+        g.addColorStop(0,'#ff2d95'); g.addColorStop(1,'#ff7ab6');
+        ctx.fillStyle=g; ctx.fillRect(bx,by,bw,bh); ctx.shadowBlur=0;
+        ctx.fillStyle='#071026'; ctx.font='700 18px Orbitron, Arial'; ctx.fillText('GET STARTED',bx+26,by+34);
+
+        // secondary button outline (cyan)
+        glow('rgba(0,230,255,0.6)',18);
+        ctx.lineWidth=2; ctx.strokeStyle='#00e6ff'; ctx.strokeRect(bx+bw+20,by,180,bh);
+        ctx.shadowBlur=0; ctx.fillStyle='#00e6ff'; ctx.font='700 16px Orbitron, Arial'; ctx.fillText('LEARN MORE',bx+bw+46,by+34);
+
+        // right-side neon cards
+        function neonRect(x,y,w,h,fill,stroke){glow(stroke,20);ctx.fillStyle=fill;ctx.fillRect(x,y,w,h);ctx.shadowBlur=0;ctx.lineWidth=3;ctx.strokeStyle=stroke;ctx.strokeRect(x,y,w,h)}
+        neonRect(700,140,220,200,'rgba(255,255,255,0.02)','rgba(255,45,149,0.9)');
+        neonRect(740,180,40,40,'#8a2be2','#00e6ff');
+        neonRect(800,180,40,40,'#00e6ff','#ff2d95');
+        neonRect(860,180,40,40,'#ff2d95','#8a2be2');
+
+        // orbiting circles
+        glow('rgba(0,230,255,0.6)',14); ctx.fillStyle='#00e6ff'; ctx.beginPath(); ctx.arc(930,170,28,0,Math.PI*2); ctx.fill(); ctx.shadowBlur=0;
+        glow('rgba(255,45,149,0.6)',14); ctx.fillStyle='#ff2d95'; ctx.beginPath(); ctx.arc(950,280,36,0,Math.PI*2); ctx.fill(); ctx.shadowBlur=0;
+
+        // small UI blocks
+        ctx.fillStyle='#071026'; ctx.fillRect(600,200,60,60); ctx.lineWidth=3; ctx.strokeStyle='#00e6ff'; ctx.strokeRect(600,200,60,60);
+        ctx.fillStyle='#00e6ff'; ctx.beginPath(); ctx.moveTo(630,215); ctx.lineTo(645,240); ctx.lineTo(615,240); ctx.closePath(); ctx.fill();
+
+    </script>
+
+</body>
+</html>

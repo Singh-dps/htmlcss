@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TOOLTO</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --yellow: #F8C200;
+      --yellow-dark: #e0ad00;
+      --dark: #1c1c1c;
+      --text: #1c1c1c;
+      --muted: #878787;
+      --bg: #f2f2f2;
+      --white: #fff;
+      --green: #0c831f;
+      --radius: 12px;
+    }
+
+    body { font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--text); }
+    a { text-decoration: none; color: inherit; }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--yellow);
+      padding: 0 24px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .logo {
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: var(--dark);
+      letter-spacing: -0.5px;
+    }
+    .logo span { color: #555; font-weight: 700; }
+
+    .location-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .location-bar .pin { font-size: 16px; }
+    .location-bar .mins {
+      background: var(--dark);
+      color: var(--yellow);
+      border-radius: 4px;
+      padding: 2px 7px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .search-bar {
+      flex: 1;
+      max-width: 500px;
+      margin: 0 20px;
+      display: flex;
+      align-items: center;
+      background: var(--white);
+      border-radius: 8px;
+      padding: 0 14px;
+      gap: 8px;
+      height: 40px;
+    }
+    .search-bar input {
+      border: none;
+      outline: none;
+      font-family: inherit;
+      font-size: 13px;
+      width: 100%;
+      color: var(--text);
+    }
+    .search-bar .icon { color: var(--muted); font-size: 16px; }
+
+    .header-right { display: flex; align-items: center; gap: 16px; }
+    .cart-btn {
+      background: var(--dark);
+      color: var(--yellow);
+      border: none;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ── HERO BANNER ── */
+    .hero {
+      background: var(--dark);
+      margin: 16px;
+      border-radius: var(--radius);
+      padding: 32px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      overflow: hidden;
+      position: relative;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      right: -60px; top: -60px;
+      width: 300px; height: 300px;
+      background: var(--yellow);
+      border-radius: 50%;
+      opacity: 0.07;
+    }
+    .hero-tag {
+      display: inline-block;
+      background: var(--yellow);
+      color: var(--dark);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      border-radius: 4px;
+      padding: 3px 8px;
+      margin-bottom: 10px;
+    }
+    .hero h1 {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--white);
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+    .hero h1 span { color: var(--yellow); }
+    .hero p { color: #aaa; font-size: 13px; margin-bottom: 20px; }
+    .hero-cta {
+      background: var(--yellow);
+      color: var(--dark);
+      border: none;
+      border-radius: 8px;
+      padding: 11px 24px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .hero-emoji { font-size: 90px; }
+
+    /* ── CATEGORY PILLS ── */
+    .categories {
+      padding: 0 16px;
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      margin-bottom: 4px;
+    }
+    .categories::-webkit-scrollbar { display: none; }
+    .cat {
+      background: var(--white);
+      border: 1.5px solid #e5e5e5;
+      border-radius: 50px;
+      padding: 7px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .cat:hover, .cat.active {
+      background: var(--yellow);
+      border-color: var(--yellow);
+      color: var(--dark);
+    }
+
+    /* ── SECTION ── */
+    .section { padding: 20px 16px 8px; }
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .section-head h2 { font-size: 1.1rem; font-weight: 900; }
+    .section-head a { font-size: 13px; font-weight: 700; color: var(--green); }
+
+    /* ── PRODUCT GRID ── */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid #ebebeb;
+      transition: box-shadow 0.2s;
+      position: relative;
+    }
+    .card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
+
+    .disc-badge {
+      position: absolute;
+      top: 8px; left: 8px;
+      background: var(--yellow);
+      color: var(--dark);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      z-index: 1;
+    }
+
+    .thumb {
+      background: #f9f9f9;
+      height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 56px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .card-body { padding: 10px 12px 12px; }
+
+    .brand-tag {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .card-body h3 {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 3px 0 2px;
+      line-height: 1.3;
+    }
+
+    .card-body .qty {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .price-add {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .prices .now { font-size: 14px; font-weight: 800; }
+    .prices .was { font-size: 11px; color: var(--muted); text-decoration: line-through; }
+
+    .add-btn {
+      background: var(--white);
+      border: 2px solid var(--green);
+      color: var(--green);
+      border-radius: 8px;
+      width: 68px;
+      height: 32px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .add-btn:hover {
+      background: var(--green);
+      color: var(--white);
+    }
+
+    /* ── PROMO STRIP ── */
+    .promo-strip {
+      margin: 16px;
+      background: #0c831f;
+      border-radius: var(--radius);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: white;
+    }
+    .promo-strip strong { font-size: 15px; font-weight: 800; }
+    .promo-strip p { font-size: 12px; opacity: 0.85; margin-top: 2px; }
+    .promo-strip .tag {
+      background: var(--yellow);
+      color: var(--dark);
+      border-radius: 6px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--dark);
+      margin-top: 32px;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .footer-logo { font-size: 1.1rem; font-weight: 900; color: var(--yellow); }
+    footer p { font-size: 12px; color: #666; }
+    .footer-links { display: flex; gap: 16px; }
+    .footer-links a { font-size: 12px; color: #666; }
+    .footer-links a:hover { color: var(--yellow); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+      .hero h1 { font-size: 1.5rem; }
+      .hero-emoji { font-size: 60px; }
+    }
+    @media (max-width: 520px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+      .search-bar { display: none; }
+      .hero { padding: 24px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">🔧 TOOL<span>TO</span></div>
+    <div class="location-bar">
+      <span class="pin">📍</span>
+      Delivery in <span class="mins">30 min</span>
+    </div>
+    <div class="search-bar">
+      <span class="icon">🔍</span>
+      <input type="text" placeholder="Search on TOOLTO…"/>
+    </div>
+    <div class="header-right">
+      <button class="cart-btn">🛒 Cart &nbsp;<strong>₹0</strong></button>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div>
+      <div class="hero-tag">⚡ India's Fastest Tool Delivery</div>
+      <h1>Everything a<br/><span>Karigaar</span> Needs</h1>
+      <p>ISI certified products · Genuine brands · Pan-India delivery</p>
+      <button class="hero-cta">Shop Now →</button>
+    </div>
+    <div class="hero-emoji">🔨</div>
+  </div>
+
+  <!-- CATEGORY PILLS -->
+  <div class="categories">
+    <div class="cat active">🏠 All</div>
+    <div class="cat">🔩 Power Tools</div>
+    <div class="cat">🧰 Hand Tools</div>
+    <div class="cat">⛑️ Safety</div>
+    <div class="cat">⚡ Electrical</div>
+    <div class="cat">🪛 Fasteners</div>
+    <div class="cat">🎨 Paints</div>
+    <div class="cat">🪵 Lumber</div>
+  </div>
+
+  <!-- POWER & HAND TOOLS -->
+  <div class="section" id="tools">
+    <div class="section-head">
+      <h2>🔩 Power &amp; Hand Tools</h2>
+      <a href="#">See all →</a>
+    </div>
+    <div class="grid">
+
+      <div class="card">
+        <div class="disc-badge">30% OFF</div>
+        <div class="thumb">🔩</div>
+        <div class="card-body">
+          <div class="brand-tag">Bosch</div>
+          <h3>GSB 550 Impact Drill</h3>
+          <div class="qty">550W · Includes bits</div>
+          <div class="price-add">
+            <div class="prices">
+              <div class="now">₹3,499</div>
+              <div class="was">₹4,999</div>
+            </div>
+            <button class="add-btn">ADD</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="disc-badge">22% OFF</div>
+        <div class="thumb">⚙️</div>
+        <div class="card-body">
+          <div class="brand-tag">DeWalt</div>
+          <h3>Angle Grinder 820W</h3>
+          <div class="qty">100mm disc · Variable speed</div>
+          <div class="price-add">
+            <div class="prices">
+              <div class="now">₹5,299</div>
+              <div class="was">₹6,800</div>
+            </div>
+            <button class="add-btn">ADD</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="disc-badge">40% OFF</div>
+        <div class="thumb">🧰</div>
+        <div class="card-body">
+          <div class="brand-tag">Stanley</div>
+          <h3>65-Piece Tool Kit</h3>
+          <div class="qty">Chrome-vanadium · Carry case</div>
+          <div class="price-add">
+            <div class="prices">
+              <div class="now">₹1,299</div>
+              <div class="was">₹2,199</div>
+            </div>
+            <button class="add-btn">ADD</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="disc-badge">23% OFF</div>
+        <div class="thumb">🔨</div>
+        <div class="card-body">
+          <div class="brand-tag">Estwing</div>
+          <h3>Forged Claw Hammer</h3>
+          <div class="qty">20oz · Shock-reduction grip</div>
+          <div class="price-add">
+            <div class="prices">
+              <div class="now">₹1,850</div>
+              <div class="was">₹2,400</div>
+            </div>
+            <button class="add-btn">ADD</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PROMO STRIP -->
+  <div class="promo-strip">
+    <div>
+      <strong>Free delivery on orders above ₹999</strong>
+      <p>Cash on Delivery available · Easy returns</p>
+    </div>
+    <div class="tag">Shop Now →</div>
+  </div>
+
+  <!-- SAFETY GEAR -->
+  <div class="section" id="safety">
+    <div class="section-head">
+      <h2>⛑️ Safety Gear</h2>
+      <a href="#">See all →</a>
+    </div>
+    <div class="grid">
+
+      <div class="card">
+        <div class="disc-badge">35% OFF</div>
+        <div class="thumb">⛑️</div>
+        <div class="card-body">
+          <div class="brand-tag">3M</div>
+          <h3>Vented Safety Helmet</h3>
+          <div class="qty">ISI marked · Adjustable ratchet</div>
+          <div class="price-add">
+            <div class="prices">
+              <div class="now">₹549</div>
+              <div class="was">₹849</div>
+            </div>
+            <button class="add-btn">ADD</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="disc-badge">28% OFF</div>
+        <div class="thumb">🦺</div>
+        <div class="card-body">
+          <div class="brand-tag">Karam</div>
+          <h3>Full Body Safety Harness</h3>
+          <div class="qty">IS 3521 · Double lanyard</div>
+          <div class="price-add">
+            <div class="prices">
+              <div class="now">₹1,799</div>
+              <div class="was">₹2,499</div>
+            </div>
+            <button class="add-btn">ADD</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="disc-badge">33% OFF</div>
+        <div class="thumb">🧤</div>
+        <div class="card-body">
+          <div class="brand-tag">Mallcom</div>
+          <h3>Leather Work Gloves</h3>
+          <div class="qty">Cut-resistant · M / L / XL</div>
+          <div class="price-add">
+            <div class="prices">
+              <div class="now">₹299</div>
+              <div class="was">₹449</div>
+            </div>
+            <button class="add-btn">ADD</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="disc-badge">26% OFF</div>
+        <div class="thumb">🥾</div>
+        <div class="card-body">
+          <div class="brand-tag">Bata Industrials</div>
+          <h3>Steel Toe Safety Boots</h3>
+          <div class="qty">IS 15298 · Slip-resistant sole</div>
+          <div class="price-add">
+            <div class="prices">
+              <div class="now">₹1,299</div>
+              <div class="was">₹1,749</div>
+            </div>
+            <button class="add-btn">ADD</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ELECTRICAL -->
+  <div class="section" id="electrical">
+    <div class="section-head">
+      <h2>⚡ Electrical</h2>
+      <a href="#">See all →</a>
+    </div>
+    <div class="grid">
+
+      <div class="card">
+        <div class="disc-badge">15% OFF</div>
+        <div class="thumb">🔌</div>
+        <div class="card-body">
+          <div class="brand-tag">Havells</div>
+          <h3>FR Wire 1.0 Sqmm 90m</h3>
+          <div class="qty">Flame-retardant · ISI marked</div>
+          <div class="price-add">
+            <div class="prices">
+              <div class="now">₹1,349</div>
+              <div class="was">₹1,590</div>
+            </div>
+            <button class="add-btn">ADD</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="disc-badge">25% OFF</div>
+        <div class="thumb">💡</div>
+        <div class="card-body">
+          <div class="brand-tag">Legrand</div>
+          <h3>6A One Way Switch (Pack 6)</h3>
+          <div class="qty">Myrius series · Easy install</div>
+          <div class="price-add">
+            <div class="prices">
+              <div class="now">₹149</div>
+              <div class="was">₹199</div>
+            </div>
+            <button class="add-btn">ADD</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="disc-badge">27% OFF</div>
+        <div class="thumb">⚡</div>
+        <div class="card-body">
+          <div class="brand-tag">Schneider</div>
+          <h3>MCB 32A Single Pole</h3>
+          <div class="qty">C-curve · DIN rail mount</div>
+          <div class="price-add">
+            <div class="prices">
+              <div class="now">₹399</div>
+              <div class="was">₹549</div>
+            </div>
+            <button class="add-btn">ADD</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="disc-badge">27% OFF</div>
+        <div class="thumb">🚨</div>
+        <div class="card-body">
+          <div class="brand-tag">Honeywell</div>
+          <h3>Photoelectric Smoke Detector</h3>
+          <div class="qty">9V · 85dB · Ceiling mount</div>
+          <div class="price-add">
+            <div class="prices">
+              <div class="now">₹799</div>
+              <div class="was">₹1,099</div>
+            </div>
+            <button class="add-btn">ADD</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">🔧 TOOLTO</div>
+    <p>© 2024 TOOLTO · Pan-India delivery · Cash on Delivery</p>
+    <div class="footer-links">
+      <a href="#">Privacy</a>
+      <a href="#">Returns</a>
+      <a href="#">Contact</a>
+    </div>
+  </footer>
+
+</body>
+</html>

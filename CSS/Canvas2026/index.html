@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Infinity Love — Gothic</title>
+    <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+        overflow: hidden;
+        background: #000;
+        cursor: crosshair;
+    }
+
+    canvas { display: block; }
+
+    /* Grain overlay */
+    body::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.08'/%3E%3C/svg%3E");
+        pointer-events: none;
+        z-index: 10;
+        opacity: 0.35;
+        mix-blend-mode: overlay;
+    }
+
+    /* Vignette */
+    body::after {
+        content: '';
+        position: fixed;
+        inset: 0;
+        background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.85) 100%);
+        pointer-events: none;
+        z-index: 9;
+    }
+
+    #startText {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        color: #c0a0c0;
+        font-family: 'Cinzel', serif;
+        font-size: 18px;
+        letter-spacing: 6px;
+        text-transform: uppercase;
+        cursor: pointer;
+        z-index: 20;
+        text-shadow:
+            0 0 10px rgba(180, 80, 180, 0.6),
+            0 0 30px rgba(150, 50, 150, 0.3);
+        border: 1px solid rgba(180, 80, 180, 0.3);
+        padding: 14px 28px;
+        transition: all 0.3s ease;
+    }
+
+    #startText:hover {
+        color: #e8c0e8;
+        border-color: rgba(200, 100, 200, 0.6);
+        text-shadow:
+            0 0 15px rgba(200, 100, 200, 0.9),
+            0 0 40px rgba(160, 60, 160, 0.5);
+        background: rgba(100, 0, 100, 0.1);
+    }
+
+    /* Corner ornaments */
+    .ornament {
+        position: fixed;
+        width: 80px;
+        height: 80px;
+        z-index: 15;
+        opacity: 0.4;
+    }
+    .ornament svg { width: 100%; height: 100%; }
+    .ornament.tl { top: 16px; left: 16px; }
+    .ornament.tr { top: 16px; right: 16px; transform: scaleX(-1); }
+    .ornament.bl { bottom: 16px; left: 16px; transform: scaleY(-1); }
+    .ornament.br { bottom: 16px; right: 16px; transform: scale(-1); }
+    </style>
+</head>
+<body>
+
+    <!-- Gothic corner ornaments -->
+    <div class="ornament tl">
+        <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M5 5 L5 40 M5 5 L40 5" stroke="#9b30a0" stroke-width="1.5"/>
+            <path d="M5 5 L25 25" stroke="#9b30a0" stroke-width="0.8"/>
+            <path d="M5 20 C15 15 20 15 25 5" stroke="#9b30a0" stroke-width="0.8" fill="none"/>
+            <path d="M20 5 C15 15 15 20 5 20" stroke="#9b30a0" stroke-width="0.8" fill="none"/>
+            <circle cx="5" cy="5" r="2.5" fill="#9b30a0"/>
+            <circle cx="25" cy="25" r="1.5" fill="#9b30a0" opacity="0.6"/>
+        </svg>
+    </div>
+    <div class="ornament tr"></div>
+    <div class="ornament bl"></div>
+    <div class="ornament br"></div>
+
+    <div id="startText">† Enter the Darkness †</div>
+    <canvas id="canvas"></canvas>
+    <audio id="bgMusic" src="audio/music.mp3" loop></audio>
+
+    <script>
+        // Populate mirrored ornaments
+        const ornSVG = document.querySelector('.ornament.tl').innerHTML;
+        document.querySelectorAll('.ornament.tr, .ornament.bl, .ornament.br').forEach(el => el.innerHTML = ornSVG);
+
+        const canvas = document.getElementById("canvas");
+        const ctx = canvas.getContext("2d");
+        const music = document.getElementById("bgMusic");
+        const startText = document.getElementById("startText");
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let t = 0;
+        let started = false;
+        const particles = [];
+        const ashParticles = [];
+
+        // Floating ash/dust motes
+        for (let i = 0; i < 60; i++) {
+            ashParticles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                r: Math.random() * 1.5 + 0.3,
+                drift: Math.random() * 0.3 - 0.15,
+                rise: -(Math.random() * 0.4 + 0.1),
+                opacity: Math.random() * 0.3 + 0.05
+            });
+        }
+
+        // Gothic color palette: deep purples, blood reds, midnight blues, bone whites
+        const gothicHues = [280, 300, 320, 0, 340, 260]; // purples, magentas, blood, violets
+        let gothicHueIndex = 0;
+
+        class Particle {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.size = Math.random() * 2.5 + 0.5;
+                this.speedX = (Math.random() - 0.5) * 0.6;
+                this.speedY = (Math.random() - 0.5) * 0.6;
+                this.life = 1;
+                this.decay = Math.random() * 0.012 + 0.006;
+                // Gothic hues: purples, crimsons, deep violets
+                this.hue = gothicHues[Math.floor(Math.random() * gothicHues.length)];
+                this.saturation = 60 + Math.random() * 40;
+                this.brightness = 40 + Math.random() * 30;
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                this.life -= this.decay;
+                this.speedY -= 0.003; // slight upward drift like embers
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.life * 0.85;
+                const g = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.size * 2);
+                g.addColorStop(0, `hsla(${this.hue}, ${this.saturation}%, ${this.brightness + 20}%, 1)`);
+                g.addColorStop(0.5, `hsla(${this.hue}, ${this.saturation}%, ${this.brightness}%, 0.6)`);
+                g.addColorStop(1, `hsla(${this.hue}, ${this.saturation}%, ${this.brightness - 10}%, 0)`);
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size * 2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        function drawAsh() {
+            ashParticles.forEach(p => {
+                p.x += p.drift;
+                p.y += p.rise;
+                if (p.y < -5) { p.y = canvas.height + 5; p.x = Math.random() * canvas.width; }
+                ctx.save();
+                ctx.globalAlpha = p.opacity;
+                ctx.fillStyle = '#c8a0d0';
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+        }
+
+        // Draw a gothic arch/frame silhouette at edges (subtle)
+        function drawGothicFrame() {
+            const w = canvas.width, h = canvas.height;
+            ctx.save();
+            ctx.strokeStyle = 'rgba(120, 40, 120, 0.08)';
+            ctx.lineWidth = 1;
+
+            // Subtle arc at top center
+            ctx.beginPath();
+            ctx.arc(w/2, -20, w * 0.4, 0, Math.PI);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        startText.addEventListener("click", () => {
+            if (!started) {
+                music.play().catch(() => {});
+                startText.style.transition = 'opacity 1s';
+                startText.style.opacity = '0';
+                setTimeout(() => startText.style.display = 'none', 1000);
+                started = true;
+                animate();
+            }
+        });
+
+        function animate() {
+            // Dark fade — slower for more trail/smear effect
+            ctx.fillStyle = "rgba(0, 0, 0, 0.07)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            drawGothicFrame();
+            drawAsh();
+
+            const scale = 230;
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+
+            // Lemniscate of Bernoulli (infinity curve)
+            const cosT = Math.cos(t);
+            const denom = 1 + cosT * cosT;
+            const x = centerX + (scale * Math.sin(t)) / denom;
+            const y = centerY + (scale * Math.sin(t) * cosT) / denom;
+
+            // Pulse the hue slowly through gothic palette
+            const hue = 280 + Math.sin(t * 0.3) * 30 + Math.sin(t * 0.7) * 15;
+            // Occasionally flicker to blood red
+            const flickerRed = Math.sin(t * 2.3) > 0.85;
+            const activeHue = flickerRed ? 350 : hue;
+
+            // Spawn particles
+            for (let i = 0; i < 4; i++) {
+                particles.push(new Particle(x, y));
+            }
+
+            // Update & draw particles
+            for (let i = particles.length - 1; i >= 0; i--) {
+                particles[i].update();
+                particles[i].draw();
+                if (particles[i].life <= 0) particles.splice(i, 1);
+            }
+
+            // Trail
+            ctx.save();
+            ctx.shadowBlur = 25;
+            ctx.shadowColor = `hsla(${activeHue}, 80%, 50%, 0.5)`;
+            ctx.strokeStyle = `hsla(${activeHue}, 70%, 45%, 0.25)`;
+            ctx.lineWidth = 2.5;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            for (let i = 0; i < 8; i++) {
+                const trailT = t - i * 0.018;
+                const tc = Math.cos(trailT);
+                const td = 1 + tc * tc;
+                const tx = centerX + (scale * Math.sin(trailT)) / td;
+                const ty = centerY + (scale * Math.sin(trailT) * tc) / td;
+                i === 0 ? ctx.moveTo(tx, ty) : ctx.lineTo(tx, ty);
+            }
+            ctx.stroke();
+            ctx.restore();
+
+            // Glowing orb at cursor position
+            ctx.save();
+            const orbGrad = ctx.createRadialGradient(x, y, 0, x, y, 12);
+            orbGrad.addColorStop(0, `hsla(${activeHue}, 90%, 85%, 0.9)`);
+            orbGrad.addColorStop(0.3, `hsla(${activeHue}, 80%, 60%, 0.6)`);
+            orbGrad.addColorStop(1, `hsla(${activeHue}, 70%, 30%, 0)`);
+            ctx.fillStyle = orbGrad;
+            ctx.shadowBlur = 40;
+            ctx.shadowColor = `hsla(${activeHue}, 100%, 60%, 0.8)`;
+            ctx.beginPath();
+            ctx.arc(x, y, 12, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            // Gothic text — using UnifrakturMaguntia if loaded, else Cinzel
+            const textY = y;
+            const textX = x;
+
+            // Layered glow passes
+            ctx.save();
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+
+            // Outer glow
+            ctx.font = "bold 26px 'UnifrakturMaguntia', 'Cinzel', serif";
+            ctx.shadowBlur = 50;
+            ctx.shadowColor = `hsla(${activeHue}, 100%, 60%, 0.4)`;
+            ctx.globalAlpha = 0.3;
+            ctx.fillStyle = `hsla(${activeHue}, 60%, 70%, 1)`;
+            ctx.fillText("ι lоve yоu fоr infinity", textX, textY);
+
+            // Mid glow
+            ctx.shadowBlur = 25;
+            ctx.globalAlpha = 0.65;
+            ctx.fillStyle = `hsla(${activeHue}, 80%, 75%, 1)`;
+            ctx.fillText("ι lоve yоu fоr infinity", textX, textY);
+
+            // Core text
+            ctx.shadowBlur = 12;
+            ctx.shadowColor = `hsla(${activeHue}, 100%, 80%, 0.9)`;
+            ctx.globalAlpha = 1;
+
+            const textGrad = ctx.createLinearGradient(textX - 140, 0, textX + 140, 0);
+            textGrad.addColorStop(0,   `hsla(${activeHue - 25}, 90%, 75%, 1)`);
+            textGrad.addColorStop(0.35, `hsla(${activeHue},     100%, 85%, 1)`);
+            textGrad.addColorStop(0.65, `hsla(${activeHue + 20}, 85%, 70%, 1)`);
+            textGrad.addColorStop(1,   `hsla(${activeHue + 40}, 80%, 65%, 1)`);
+
+            ctx.fillStyle = textGrad;
+            ctx.fillText("ι lоve yоu fоr infinity", textX, textY);
+            ctx.restore();
+
+            // Occasionally spawn a cross/dagger shape at current position
+            if (Math.sin(t * 5) > 0.97) {
+                drawCross(x, y, activeHue);
+            }
+
+            t += 0.015;
+            requestAnimationFrame(animate);
+        }
+
+        function drawCross(x, y, hue) {
+            ctx.save();
+            ctx.globalAlpha = 0.5;
+            ctx.strokeStyle = `hsla(${hue}, 80%, 70%, 0.8)`;
+            ctx.lineWidth = 1.5;
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = `hsla(${hue}, 100%, 70%, 0.6)`;
+            const s = 10;
+            ctx.beginPath();
+            ctx.moveTo(x, y - s);
+            ctx.lineTo(x, y + s);
+            ctx.moveTo(x - s * 0.6, y - s * 0.3);
+            ctx.lineTo(x + s * 0.6, y - s * 0.3);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        window.addEventListener("resize", () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
